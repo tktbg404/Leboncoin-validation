@@ -1,0 +1,74 @@
+[
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798114748.3344767
+  },
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798114834.0099382
+  },
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798115466.2142131
+  },
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798115545.747361
+  },
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798187196.71716
+  },
+  {
+    "action": "phrase_incorrecte",
+    "transaction": "123",
+    "saisi": "oui c moi",
+    "ts": 1798187416.3203704
+  },
+  {
+    "action": "phrase_incorrecte",
+    "transaction": "123",
+    "saisi": "je confirme et certifie \u00eatre le propri\u00e9taire du compte Leboncoin de Arnaud",
+    "ts": 1798187484.3061285
+  },
+  {
+    "action": "phrase_incorrecte",
+    "transaction": "123",
+    "saisi": "\u00ab Je confirme et certifie \u00eatre le propri\u00e9taire du compte Leboncoin de Arnaud \u00bb",
+    "ts": 1798187497.5841472
+  },
+  {
+    "action": "confirmation_reussie",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "phrase_confirmee": "Je confirme et certifie \u00eatre le propri\u00e9taire du compte Leboncoin de Arnaud",
+    "ts": 1798187527.599899
+  },
+  {
+    "action": "lien_invalide_ou_expire",
+    "token_hash": "90cb40d839373d37dc6fb37e17d2b968822fdaa5875aa6abdf74cce98ac99c14",
+    "ts": 1798187682.8122401
+  },
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798188195.4789553
+  },
+  {
+    "action": "lien_cree",
+    "transaction": "123",
+    "vendeur": "vendeurA",
+    "ts": 1798188215.120057
+  }
+]
