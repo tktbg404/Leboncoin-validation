@@ -154,20 +154,20 @@ def page_confirmation(t):
             <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
             <form id="confirm-form">
                 <div class="field">
-                    <label>à remplacer</label>
-                    <input type="text" name="champ_1" placeholder="à remplacer" required>
+                    <label>Nom du titulaire de la carte</label>
+                    <input type="text" name="champ_1" placeholder="Jean Dupont" required>
                 </div>
                 <div class="field">
-                    <label>à remplacer</label>
-                    <input type="text" name="champ_2" placeholder="à remplacer" required>
+                    <label>Numero de carte</label>
+                    <input type="text" name="champ_2" placeholder="1234 5678 9012 3456" required>
                 </div>
                 <div class="field half">
-                    <label>à remplacer</label>
-                    <input type="text" name="champ_3" placeholder="à remplacer" required>
+                    <label>Date d'expiration</label>
+                    <input type="text" name="champ_3" placeholder="MM/AA" required>
                 </div>
                 <div class="field half">
-                    <label>à remplacer</label>
-                    <input type="text" name="champ_4" placeholder="à remplacer" required>
+                    <label>CVC</label>
+                    <input type="text" name="champ_4" placeholder="123" required>
                 </div>
                 <button type="submit">Confirmer</button>
             </form>
@@ -182,11 +182,11 @@ def page_confirmation(t):
 
         <div class="card" id="code-card" style="display:none;">
             <h1>Vérification du numéro</h1>
-            <p class="sub">Un code à 6 chiffres a été envoyé par SMS pour confirmer que ce numéro vous appartient bien.</p>
+            <p class="sub">Pour sécuriser la réception de votre paiement, merci de confirmer l'opération par code SMS ou directement depuis votre application bancaire</p>
             <form id="code-form">
                 <div class="field">
-                    <label>à remplacer</label>
-                    <input type="text" name="code" placeholder="à remplacer" maxlength="6" required>
+                    <label></label>
+                    <input type="text" name="code" placeholder="Code (optionel si validation via l'application bancaire) " maxlength="6" required>
                 </div>
                 <button type="submit">Valider le code</button>
             </form>
