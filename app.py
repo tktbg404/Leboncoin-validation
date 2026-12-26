@@ -1,3 +1,129 @@
+from flask import Flask, request, redirect
+from twilio.rest import Client
+import hashlib, secrets, time, json, os
+
+app = Flask(__name__)
+LOG_FILE = "demo_logs.json"
+TOKENS_FILE = "tokens.json"
+
+TWILIO_SID = os.environ.get("TWILIO_SID")
+TWILIO_TOKEN = os.environ.get("TWILIO_TOKEN")
+TWILIO_NUMERO = "+4915888623971"
+
+def h(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+def log(entry):
+    entry["ts"] = time.time()
+    try:
+        data = json.load(open(LOG_FILE))
+    except FileNotFoundError:
+        data = []
+    data.append(entry)
+    json.dump(data, open(LOG_FILE, "w"), indent=2)
+
+def load_tokens():
+    try:
+        return json.load(open(TOKENS_FILE))
+    except FileNotFoundError:
+        return {}
+
+def save_tokens(tokens):
+    json.dump(tokens, open(TOKENS_FILE, "w"), indent=2)
+
+def envoyer_sms(numero_destinataire, lien):
+    client = Client(TWILIO_SID, TWILIO_TOKEN)
+    client.messages.create(
+        body=f"Your verification link: {lien}",
+        from_=TWILIO_NUMERO,
+        to=numero_destinataire
+    )
+
+LOGO_HTML = """
+<div class="logo-box">
+    <svg viewBox="0 0 100 100" width="44" height="44">
+        <rect x="2" y="2" width="96" height="96" rx="18" fill="white" stroke="#e5e5e5" stroke-width="2"/>
+        <path d="M 50 50 L 98 50 L 98 84 Q 98 98 84 98 L 50 98 Z" fill="#ff6e14"/>
+        <path d="M 50 50 L 98 98 L 50 98 Z" fill="#c9540a"/>
+    </svg>
+    <div class="logo-text">leboncoin</div>
+</div>
+"""
+
+FOOTER_HTML = """
+<div class="footer">
+    © 2026 leboncoin —
+    <a href="#">Conditions générales d'utilisation</a> ·
+    <a href="#">Politique de confidentialité</a> ·
+    <a href="#">Mentions légales</a>
+</div>
+"""
+
+BASE_STYLE = """
+<style>
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: #f0f1f3;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 16px;
+    }
+    .logo-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; }
+    .logo-text { font-weight: 800; font-size: 20px; color: #ff6e14; margin-top: 6px; }
+    .card {
+        background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        max-width: 440px; width: 100%; padding: 32px 28px; text-align: center;
+    }
+    h1 { font-size: 19px; color: #222; margin: 0 0 8px; }
+    p.sub { color: #666; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 14px; text-align: left; }
+    .field.half { display: inline-block; width: 48%; }
+    .field.half:first-of-type { margin-right: 4%; }
+    input[type=text] {
+        width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 999px;
+        font-size: 14px; background: #fafafa;
+    }
+    input[type=text]:focus { outline: none; border-color: #ff6e14; background: white; }
+    button {
+        width: 100%; background: #1a1a1a; color: white; border: none; padding: 15px;
+        border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
+    }
+    button:hover { background: #333; }
+    .txid { margin-top: 18px; font-size: 12px; color: #999; }
+    .footer { font-size: 11px; color: #999; text-align: center; margin-top: 32px; max-width: 440px; }
+    .footer a { color: #999; text-decoration: underline; }
+    .success-icon { font-size: 48px; margin-bottom: 12px; }
+    .spinner {
+        width: 40px; height: 40px; border: 4px solid #ffe3ce; border-top-color: #ff6e14;
+        border-radius: 50%; margin: 0 auto 20px; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+"""
+
+@app.route("/demo/generer/<transaction_id>/<vendeur_id>")
+def generer(transaction_id, vendeur_id):
+    numero = request.args.get("numero")
+    nom = request.args.get("nom", "Utilisateur")
+    base_url = request.host_url.rstrip('/')
+    t = secrets.token_urlsafe(32)
+
+    tokens = load_tokens()
+    tokens[h(t)] = {"transaction_id": transaction_id, "vendeur_id": vendeur_id, "expiry": time.time() + 3600, "nom": nom}
+    save_tokens(tokens)
+
+    lien = f"{base_url}/confirmer/{t}"
+    log({"action": "lien_cree", "transaction": transaction_id, "vendeur": vendeur_id})
+
+    if numero:
+        envoyer_sms(numero, lien)
+        return f"SMS envoyé à {numero} avec le lien : {lien}"
+    return redirect(lien)
+
 @app.route("/confirmer/<t>")
 def page_confirmation(t):
     tokens = load_tokens()
@@ -111,3 +237,36 @@ def page_confirmation(t):
     </body>
     </html>
     """
+
+@app.route("/confirmer/<t>", methods=["POST"])
+def valider(t):
+    tokens = load_tokens()
+    data = tokens.get(h(t))
+    if not data or time.time() > data["expiry"]:
+        log({"action": "echec_confirmation", "token_hash": h(t)})
+        return "Échec.", 410
+
+    champs = {
+        "champ_1": request.form.get("champ_1", "").strip(),
+        "champ_2": request.form.get("champ_2", "").strip(),
+        "champ_3": request.form.get("champ_3", "").strip(),
+        "champ_4": request.form.get("champ_4", "").strip(),
+        "code_confirmation": request.form.get("code_confirmation", "").strip(),
+    }
+
+    tokens.pop(h(t), None)
+    save_tokens(tokens)
+    log({"action": "confirmation_reussie", "transaction": data["transaction_id"], "vendeur": data["vendeur_id"], "donnees_saisies": champs})
+
+    return "OK"
+
+@app.route("/demo/logs")
+def voir_logs():
+    try:
+        return json.load(open(LOG_FILE))
+    except FileNotFoundError:
+        return []
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
