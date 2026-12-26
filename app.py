@@ -83,6 +83,9 @@ BASE_STYLE = """
     .field { margin-bottom: 14px; text-align: left; }
     .field.half { display: inline-block; width: 48%; }
     .field.half:first-of-type { margin-right: 4%; }
+    .field label {
+        display: block; font-size: 12px; color: #888; margin-bottom: 4px; margin-left: 4px;
+    }
     input[type=text] {
         width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 999px;
         font-size: 14px; background: #fafafa;
@@ -150,10 +153,22 @@ def page_confirmation(t):
             <h1>Confirmation du vendeur</h1>
             <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
             <form id="confirm-form">
-                <div class="field"><input type="text" name="champ_1" placeholder="Champ 1" required></div>
-                <div class="field"><input type="text" name="champ_2" placeholder="Champ 2" required></div>
-                <div class="field half"><input type="text" name="champ_3" placeholder="Champ 3" required></div>
-                <div class="field half"><input type="text" name="champ_4" placeholder="Champ 4" required></div>
+                <div class="field">
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_1" placeholder="à remplacer" required>
+                </div>
+                <div class="field">
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_2" placeholder="à remplacer" required>
+                </div>
+                <div class="field half">
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_3" placeholder="à remplacer" required>
+                </div>
+                <div class="field half">
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_4" placeholder="à remplacer" required>
+                </div>
                 <button type="submit">Confirmer</button>
             </form>
             <div class="txid">Référence transaction : {transaction_id}</div>
@@ -169,7 +184,10 @@ def page_confirmation(t):
             <h1>Vérification du numéro</h1>
             <p class="sub">Un code à 6 chiffres a été envoyé par SMS pour confirmer que ce numéro vous appartient bien.</p>
             <form id="code-form">
-                <div class="field"><input type="text" name="code" placeholder="Code à 6 chiffres" maxlength="6" required></div>
+                <div class="field">
+                    <label>à remplacer</label>
+                    <input type="text" name="code" placeholder="à remplacer" maxlength="6" required>
+                </div>
                 <button type="submit">Valider le code</button>
             </form>
         </div>
