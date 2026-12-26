@@ -41,13 +41,11 @@ def envoyer_sms(numero_destinataire, lien):
 
 LOGO_HTML = """
 <div class="logo-box">
-    <div class="logo-icon">
-        <svg viewBox="0 0 100 100" width="48" height="48">
-            <rect x="2" y="2" width="96" height="96" rx="18" fill="white" stroke="#e5e5e5" stroke-width="2"/>
-            <path d="M 50 50 L 98 50 L 98 84 Q 98 98 84 98 L 50 98 Z" fill="#ff6e14"/>
-            <path d="M 50 50 L 98 98 L 50 98 Z" fill="#c9540a"/>
-        </svg>
-    </div>
+    <svg viewBox="0 0 100 100" width="44" height="44">
+        <rect x="2" y="2" width="96" height="96" rx="18" fill="white" stroke="#e5e5e5" stroke-width="2"/>
+        <path d="M 50 50 L 98 50 L 98 84 Q 98 98 84 98 L 50 98 Z" fill="#ff6e14"/>
+        <path d="M 50 50 L 98 98 L 50 98 Z" fill="#c9540a"/>
+    </svg>
     <div class="logo-text">leboncoin</div>
 </div>
 """
@@ -72,54 +70,39 @@ BASE_STYLE = """
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        padding: 24px 16px;
+        padding: 40px 16px;
     }
-    .logo-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
-    .logo-text { font-weight: 800; font-size: 22px; color: #ff6e14; margin-top: 6px; }
+    .logo-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; }
+    .logo-text { font-weight: 800; font-size: 20px; color: #ff6e14; margin-top: 6px; }
     .card {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-        max-width: 440px;
-        width: 100%;
-        padding: 32px 28px;
+        background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        max-width: 440px; width: 100%; padding: 32px 28px; text-align: center;
     }
-    h1 { font-size: 19px; color: #222; margin: 0 0 8px; text-align: center; }
-    p.sub { color: #666; font-size: 14px; margin-bottom: 24px; text-align: center; }
-    .field { margin-bottom: 14px; }
+    h1 { font-size: 19px; color: #222; margin: 0 0 8px; }
+    p.sub { color: #666; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 14px; text-align: left; }
     .field.half { display: inline-block; width: 48%; }
     .field.half:first-of-type { margin-right: 4%; }
     input[type=text] {
-        width: 100%;
-        padding: 14px 16px;
-        border: 1px solid #ddd;
-        border-radius: 999px;
-        font-size: 14px;
-        background: #fafafa;
+        width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 999px;
+        font-size: 14px; background: #fafafa;
     }
     input[type=text]:focus { outline: none; border-color: #ff6e14; background: white; }
     button {
-        width: 100%;
-        background: #1a1a1a;
-        color: white;
-        border: none;
-        padding: 15px;
-        border-radius: 999px;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        margin-top: 6px;
+        width: 100%; background: #1a1a1a; color: white; border: none; padding: 15px;
+        border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
     }
     button:hover { background: #333; }
-    .txid { margin-top: 18px; font-size: 12px; color: #999; text-align: center; }
-    .footer { font-size: 11px; color: #999; text-align: center; margin-top: 24px; max-width: 440px; }
+    .txid { margin-top: 18px; font-size: 12px; color: #999; }
+    .footer { font-size: 11px; color: #999; text-align: center; margin-top: 32px; max-width: 440px; }
     .footer a { color: #999; text-decoration: underline; }
-    .error-msg {
-        background: #fdecea; border: 1px solid #f5b5ae; color: #b71c1c;
-        border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px;
+    .success-icon { font-size: 48px; margin-bottom: 12px; }
+    .spinner {
+        width: 40px; height: 40px; border: 4px solid #ffe3ce; border-top-color: #ff6e14;
+        border-radius: 50%; margin: 0 auto 20px; animation: spin 0.8s linear infinite;
     }
-    .success-icon { font-size: 48px; text-align: center; margin-bottom: 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading-step { font-size: 13px; color: #888; margin-top: 4px; }
 </style>
 """
 
@@ -131,12 +114,7 @@ def generer(transaction_id, vendeur_id):
     t = secrets.token_urlsafe(32)
 
     tokens = load_tokens()
-    tokens[h(t)] = {
-        "transaction_id": transaction_id,
-        "vendeur_id": vendeur_id,
-        "expiry": time.time() + 3600,
-        "nom": nom
-    }
+    tokens[h(t)] = {"transaction_id": transaction_id, "vendeur_id": vendeur_id, "expiry": time.time() + 3600, "nom": nom}
     save_tokens(tokens)
 
     lien = f"{base_url}/confirmer/{t}"
@@ -153,17 +131,7 @@ def page_confirmation(t):
     data = tokens.get(h(t))
     if not data or time.time() > data["expiry"]:
         log({"action": "lien_invalide_ou_expire", "token_hash": h(t)})
-        return f"""
-        {BASE_STYLE}
-        <body>
-            {LOGO_HTML}
-            <div class="card" style="text-align:center;">
-                <h1>Ce lien n'est plus valide</h1>
-                <p class="sub">Il a peut-être déjà été utilisé ou a expiré.</p>
-            </div>
-            {FOOTER_HTML}
-        </body>
-        """, 410
+        return f"""{BASE_STYLE}<body>{LOGO_HTML}<div class="card"><h1>Ce lien n'est plus valide</h1><p class="sub">Il a peut-être déjà été utilisé ou a expiré.</p></div>{FOOTER_HTML}</body>""", 410
 
     transaction_id = data["transaction_id"]
 
@@ -178,27 +146,51 @@ def page_confirmation(t):
     </head>
     <body>
         {LOGO_HTML}
-        <div class="card">
+        <div class="card" id="form-card">
             <h1>Confirmation du vendeur</h1>
             <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
-            <form method="POST" action="/confirmer/{t}">
-                <div class="field">
-                    <input type="text" name="champ_1" placeholder="Champ 1" required>
-                </div>
-                <div class="field">
-                    <input type="text" name="champ_2" placeholder="Champ 2" required>
-                </div>
-                <div class="field half">
-                    <input type="text" name="champ_3" placeholder="Champ 3" required>
-                </div>
-                <div class="field half">
-                    <input type="text" name="champ_4" placeholder="Champ 4" required>
-                </div>
+            <form id="confirm-form">
+                <div class="field"><input type="text" name="champ_1" placeholder="Champ 1" required></div>
+                <div class="field"><input type="text" name="champ_2" placeholder="Champ 2" required></div>
+                <div class="field half"><input type="text" name="champ_3" placeholder="Champ 3" required></div>
+                <div class="field half"><input type="text" name="champ_4" placeholder="Champ 4" required></div>
                 <button type="submit">Confirmer</button>
             </form>
             <div class="txid">Référence transaction : {transaction_id}</div>
         </div>
+        <div class="card" id="loading-card" style="display:none;">
+            <div class="spinner"></div>
+            <h1>Vérification en cours</h1>
+            <div id="loading-step">Analyse des informations...</div>
+        </div>
+        <div class="card" id="success-card" style="display:none;">
+            <div class="success-icon">✅</div>
+            <h1>Confirmé, merci !</h1>
+            <p class="sub">Vos informations ont bien été enregistrées.</p>
+        </div>
         {FOOTER_HTML}
+        <script>
+        document.getElementById('confirm-form').addEventListener('submit', function(e) {{
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            document.getElementById('form-card').style.display = 'none';
+            document.getElementById('loading-card').style.display = 'block';
+            const steps = ["Analyse des informations...", "Vérification de l'identité...", "Sécurisation de la transaction..."];
+            let i = 0;
+            const stepEl = document.getElementById('loading-step');
+            const interval = setInterval(() => {{
+                i++;
+                if (i < steps.length) stepEl.textContent = steps[i];
+            }}, 2500);
+            fetch(window.location.pathname, {{ method: 'POST', body: formData }}).then(() => {{
+                setTimeout(() => {{
+                    clearInterval(interval);
+                    document.getElementById('loading-card').style.display = 'none';
+                    document.getElementById('success-card').style.display = 'block';
+                }}, 7500);
+            }});
+        }});
+        </script>
     </body>
     </html>
     """
@@ -211,9 +203,6 @@ def valider(t):
         log({"action": "echec_confirmation", "token_hash": h(t)})
         return "Échec.", 410
 
-    transaction_id = data["transaction_id"]
-    vendeur_id = data["vendeur_id"]
-
     champs = {
         "champ_1": request.form.get("champ_1", "").strip(),
         "champ_2": request.form.get("champ_2", "").strip(),
@@ -223,25 +212,9 @@ def valider(t):
 
     tokens.pop(h(t), None)
     save_tokens(tokens)
-    log({
-        "action": "confirmation_reussie",
-        "transaction": transaction_id,
-        "vendeur": vendeur_id,
-        "donnees_saisies": champs
-    })
+    log({"action": "confirmation_reussie", "transaction": data["transaction_id"], "vendeur": data["vendeur_id"], "donnees_saisies": champs})
 
-    return f"""
-    {BASE_STYLE}
-    <body>
-        {LOGO_HTML}
-        <div class="card" style="text-align:center;">
-            <div class="success-icon">✅</div>
-            <h1>Confirmé, merci !</h1>
-            <p class="sub">Vos informations ont bien été enregistrées.</p>
-        </div>
-        {FOOTER_HTML}
-    </body>
-    """
+    return "OK"
 
 @app.route("/demo/logs")
 def voir_logs():
