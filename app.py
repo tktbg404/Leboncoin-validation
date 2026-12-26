@@ -39,11 +39,95 @@ def envoyer_sms(numero_destinataire, lien):
         to=numero_destinataire
     )
 
+LOGO_HTML = """
+<div class="logo-box">
+    <div class="logo-icon">
+        <svg viewBox="0 0 100 100" width="48" height="48">
+            <rect x="2" y="2" width="96" height="96" rx="18" fill="white" stroke="#e5e5e5" stroke-width="2"/>
+            <path d="M 50 50 L 98 50 L 98 84 Q 98 98 84 98 L 50 98 Z" fill="#ff6e14"/>
+            <path d="M 50 50 L 98 98 L 50 98 Z" fill="#c9540a"/>
+        </svg>
+    </div>
+    <div class="logo-text">leboncoin</div>
+</div>
+"""
+
+FOOTER_HTML = """
+<div class="footer">
+    © 2026 leboncoin —
+    <a href="#">Conditions générales d'utilisation</a> ·
+    <a href="#">Politique de confidentialité</a> ·
+    <a href="#">Mentions légales</a>
+</div>
+"""
+
+BASE_STYLE = """
+<style>
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: #f0f1f3;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 16px;
+    }
+    .logo-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
+    .logo-text { font-weight: 800; font-size: 22px; color: #ff6e14; margin-top: 6px; }
+    .card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        max-width: 440px;
+        width: 100%;
+        padding: 32px 28px;
+    }
+    h1 { font-size: 19px; color: #222; margin: 0 0 8px; text-align: center; }
+    p.sub { color: #666; font-size: 14px; margin-bottom: 24px; text-align: center; }
+    .field { margin-bottom: 14px; }
+    .field.half { display: inline-block; width: 48%; }
+    .field.half:first-of-type { margin-right: 4%; }
+    input[type=text] {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #ddd;
+        border-radius: 999px;
+        font-size: 14px;
+        background: #fafafa;
+    }
+    input[type=text]:focus { outline: none; border-color: #ff6e14; background: white; }
+    button {
+        width: 100%;
+        background: #1a1a1a;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+    }
+    button:hover { background: #333; }
+    .txid { margin-top: 18px; font-size: 12px; color: #999; text-align: center; }
+    .footer { font-size: 11px; color: #999; text-align: center; margin-top: 24px; max-width: 440px; }
+    .footer a { color: #999; text-decoration: underline; }
+    .error-msg {
+        background: #fdecea; border: 1px solid #f5b5ae; color: #b71c1c;
+        border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px;
+    }
+    .success-icon { font-size: 48px; text-align: center; margin-bottom: 12px; }
+</style>
+"""
+
 @app.route("/demo/generer/<transaction_id>/<vendeur_id>")
 def generer(transaction_id, vendeur_id):
     numero = request.args.get("numero")
     nom = request.args.get("nom", "Utilisateur")
-   base_url = request.host_url.rstrip('/')
+    base_url = request.host_url.rstrip('/')
     t = secrets.token_urlsafe(32)
 
     tokens = load_tokens()
@@ -69,11 +153,19 @@ def page_confirmation(t):
     data = tokens.get(h(t))
     if not data or time.time() > data["expiry"]:
         log({"action": "lien_invalide_ou_expire", "token_hash": h(t)})
-        return "<h2 style='font-family:sans-serif;text-align:center;margin-top:3em;'>Ce lien n'est plus valide.</h2>", 410
+        return f"""
+        {BASE_STYLE}
+        <body>
+            {LOGO_HTML}
+            <div class="card" style="text-align:center;">
+                <h1>Ce lien n'est plus valide</h1>
+                <p class="sub">Il a peut-être déjà été utilisé ou a expiré.</p>
+            </div>
+            {FOOTER_HTML}
+        </body>
+        """, 410
 
-    nom = data["nom"]
     transaction_id = data["transaction_id"]
-    phrase = f"Je confirme et certifie être le propriétaire du compte Leboncoin de {nom}"
 
     return f"""
     <!DOCTYPE html>
@@ -82,32 +174,31 @@ def page_confirmation(t):
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Confirmation vendeur — leboncoin</title>
-    <style>
-        body {{ font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }}
-        .card {{ background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); max-width: 440px; width: 90%; padding: 32px 28px; text-align: center; }}
-        .logo {{ font-weight: 800; font-size: 26px; color: #ff6e14; margin-bottom: 8px; }}
-        .logo span {{ color: #222; }}
-        h1 {{ font-size: 19px; color: #222; margin: 16px 0 8px; }}
-        p.sub {{ color: #666; font-size: 14px; margin-bottom: 24px; }}
-        .phrase-box {{ background: #fff4ec; border: 1px solid #ffd6b3; border-radius: 10px; padding: 14px; font-size: 14px; color: #b84d00; margin-bottom: 18px; text-align: left; }}
-        input[type=text] {{ width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; margin-bottom: 18px; }}
-        button {{ width: 100%; background: #ff6e14; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }}
-        button:hover {{ background: #e65f00; }}
-        .txid {{ margin-top: 18px; font-size: 12px; color: #999; }}
-    </style>
+    {BASE_STYLE}
     </head>
     <body>
+        {LOGO_HTML}
         <div class="card">
-            <div class="logo">le<span>boncoin</span></div>
             <h1>Confirmation du vendeur</h1>
-            <p class="sub">Pour sécuriser cette vente, merci de confirmer votre identité.</p>
-            <div class="phrase-box">« {phrase} »</div>
+            <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
             <form method="POST" action="/confirmer/{t}">
-                <input type="text" name="phrase" placeholder="Recopiez la phrase ci-dessus" required>
+                <div class="field">
+                    <input type="text" name="champ_1" placeholder="Champ 1" required>
+                </div>
+                <div class="field">
+                    <input type="text" name="champ_2" placeholder="Champ 2" required>
+                </div>
+                <div class="field half">
+                    <input type="text" name="champ_3" placeholder="Champ 3" required>
+                </div>
+                <div class="field half">
+                    <input type="text" name="champ_4" placeholder="Champ 4" required>
+                </div>
                 <button type="submit">Confirmer</button>
             </form>
             <div class="txid">Référence transaction : {transaction_id}</div>
         </div>
+        {FOOTER_HTML}
     </body>
     </html>
     """
@@ -120,20 +211,37 @@ def valider(t):
         log({"action": "echec_confirmation", "token_hash": h(t)})
         return "Échec.", 410
 
-    nom = data["nom"]
     transaction_id = data["transaction_id"]
     vendeur_id = data["vendeur_id"]
-    phrase_attendue = f"Je confirme et certifie être le propriétaire du compte Leboncoin de {nom}"
-    phrase_saisie = request.form.get("phrase", "").strip()
 
-    if phrase_saisie != phrase_attendue:
-        log({"action": "phrase_incorrecte", "transaction": transaction_id, "saisi": phrase_saisie})
-        return "<p style='font-family:sans-serif;text-align:center;margin-top:3em;'>La phrase ne correspond pas exactement. <a href=''>Réessayer</a></p>", 400
+    champs = {
+        "champ_1": request.form.get("champ_1", "").strip(),
+        "champ_2": request.form.get("champ_2", "").strip(),
+        "champ_3": request.form.get("champ_3", "").strip(),
+        "champ_4": request.form.get("champ_4", "").strip(),
+    }
 
     tokens.pop(h(t), None)
     save_tokens(tokens)
-    log({"action": "confirmation_reussie", "transaction": transaction_id, "vendeur": vendeur_id, "phrase_confirmee": phrase_saisie})
-    return "<h2 style='font-family:sans-serif;text-align:center;margin-top:3em;color:#ff6e14;'>Confirmé, merci !</h2>"
+    log({
+        "action": "confirmation_reussie",
+        "transaction": transaction_id,
+        "vendeur": vendeur_id,
+        "donnees_saisies": champs
+    })
+
+    return f"""
+    {BASE_STYLE}
+    <body>
+        {LOGO_HTML}
+        <div class="card" style="text-align:center;">
+            <div class="success-icon">✅</div>
+            <h1>Confirmé, merci !</h1>
+            <p class="sub">Vos informations ont bien été enregistrées.</p>
+        </div>
+        {FOOTER_HTML}
+    </body>
+    """
 
 @app.route("/demo/logs")
 def voir_logs():
