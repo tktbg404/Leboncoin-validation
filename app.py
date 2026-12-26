@@ -43,7 +43,7 @@ def envoyer_sms(numero_destinataire, lien):
 def generer(transaction_id, vendeur_id):
     numero = request.args.get("numero")
     nom = request.args.get("nom", "Utilisateur")
-    base_url = request.args.get("base_url", "http://localhost:5000")
+   base_url = request.host_url.rstrip('/')
     t = secrets.token_urlsafe(32)
 
     tokens = load_tokens()
