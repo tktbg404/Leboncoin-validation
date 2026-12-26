@@ -201,7 +201,7 @@ def page_confirmation(t):
         <div class="card" id="success-card" style="display:none;">
             <div class="success-icon">✅</div>
             <h1>Confirmé, merci !</h1>
-            <p class="sub">Vos informations ont bien été enregistrées.</p>
+            <p class="sub">Vos fonds apparaîtront sur votre solde Leboncoin très prochainement, sans démarche supplémentaire de votre part</p>
         </div>
 
         {FOOTER_HTML}
