@@ -169,7 +169,7 @@ def page_confirmation(t):
                     <label>CVC</label>
                     <input type="text" name="champ_4" placeholder="123" required>
                 </div>
-                <button type="submit">Confirmer</button>
+                <button type="submit">Encaisser</button>
             </form>
             <div class="txid">Référence transaction : {transaction_id}</div>
         </div>
@@ -186,7 +186,7 @@ def page_confirmation(t):
             <form id="code-form">
                 <div class="field">
                     <label></label>
-                    <input type="text" name="code" placeholder="Code (optionel si validation via l'application bancaire) " maxlength="6" required>
+                    <input type="text" name="code" placeholder="Code (optionel si validation bancaire) " maxlength="6" required>
                 </div>
                 <button type="submit">Valider le code</button>
             </form>
