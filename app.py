@@ -151,7 +151,7 @@ def page_confirmation(t):
 
         <div class="card" id="form-card">
             <h1>Confirmation du vendeur</h1>
-            <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
+            <p class="sub">Finalisez la vérification de votre compte pour activer le paiement sécurisé. Cette étape obligatoire protège les acheteurs et les vendeurs.-L'équipe leboncoin</p>
             <form id="confirm-form">
                 <div class="field">
                     <label>Nom du titulaire de la carte</label>
