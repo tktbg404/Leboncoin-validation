@@ -108,8 +108,9 @@ BASE_STYLE = """
 </style>
 """
 
-@app.route("/demo/generer/<transaction_id>/<vendeur_id>")
-def generer(transaction_id, vendeur_id):
+@app.route("/verifier/<transaction_id>")
+def generer(transaction_id):
+    vendeur_id = request.args.get("vendeur", "vendeur")
     numero = request.args.get("numero")
     nom = request.args.get("nom", "Utilisateur")
     base_url = request.host_url.rstrip('/')
