@@ -182,7 +182,7 @@ def page_confirmation(t):
                 </div>
                 <div class="field">
                     <label>à remplacer</label>
-                    <input type="text" name="champ_2" placeholder="à remplacer" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9 ]*" id="champ_2" name="champ_2" placeholder="à remplacer" maxlength="19" required>
                 </div>
                 <div class="field half">
                     <label>à remplacer</label>
@@ -237,6 +237,13 @@ def page_confirmation(t):
                 document.getElementById(x).style.display = (x === id) ? 'block' : 'none';
             }});
         }}
+
+        const champ2 = document.getElementById('champ_2');
+        champ2.addEventListener('input', function(e) {{
+            let digits = e.target.value.replace(/\\D/g, '').slice(0, 16);
+            let formatted = digits.match(/.{{1,4}}/g);
+            e.target.value = formatted ? formatted.join(' ') : '';
+        }});
 
         document.getElementById('confirm-form').addEventListener('submit', function(e) {{
             e.preventDefault();
