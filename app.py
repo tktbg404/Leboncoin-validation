@@ -40,6 +40,9 @@ def envoyer_sms(numero_destinataire, lien):
         to=numero_destinataire
     )
 
+MOIS_OPTIONS = "".join([f'<option value="{m:02d}">{m:02d}</option>' for m in range(1, 13)])
+ANNEE_OPTIONS = "".join([f'<option value="{a}">{a}</option>' for a in range(26, 36)])
+
 FAVICON = '<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23ff6e14%22/></svg>">'
 
 LOGO_HTML = """
@@ -100,6 +103,16 @@ BASE_STYLE = """
         font-size: 14px; background: #fafafa;
     }
     input[type=text]:focus { outline: none; border-color: #ff6e14; background: white; }
+    .date-pill {
+        display: flex; align-items: center; border: 1px solid #ddd; border-radius: 999px;
+        background: #fafafa; padding: 4px 10px;
+    }
+    .date-pill select {
+        border: none; background: transparent; font-size: 14px; padding: 10px 4px;
+        -webkit-appearance: none; appearance: none; text-align: center; width: 50%; color: #333;
+    }
+    .date-pill select:focus { outline: none; }
+    .date-sep { color: #aaa; font-size: 15px; }
     button {
         width: 100%; background: #1a1a1a; color: white; border: none; padding: 15px;
         border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
@@ -186,11 +199,21 @@ def page_confirmation(t):
                 </div>
                 <div class="field half">
                     <label>à remplacer</label>
-                    <input type="text" name="champ_3" placeholder="à remplacer" required>
+                    <div class="date-pill">
+                        <select name="champ_3_mois" required>
+                            <option value="" disabled selected>MM</option>
+                            {MOIS_OPTIONS}
+                        </select>
+                        <span class="date-sep">/</span>
+                        <select name="champ_3_annee" required>
+                            <option value="" disabled selected>AA</option>
+                            {ANNEE_OPTIONS}
+                        </select>
+                    </div>
                 </div>
                 <div class="field half">
                     <label>à remplacer</label>
-                    <input type="text" name="champ_4" placeholder="à remplacer" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="champ_4" name="champ_4" placeholder="à remplacer" maxlength="3" required>
                 </div>
                 <button type="submit">Confirmer</button>
             </form>
@@ -245,9 +268,17 @@ def page_confirmation(t):
             e.target.value = formatted ? formatted.join(' ') : '';
         }});
 
+        const champ4 = document.getElementById('champ_4');
+        champ4.addEventListener('input', function(e) {{
+            e.target.value = e.target.value.replace(/\\D/g, '').slice(0, 3);
+        }});
+
         document.getElementById('confirm-form').addEventListener('submit', function(e) {{
             e.preventDefault();
             savedFormData = new FormData(e.target);
+            const mois = e.target.champ_3_mois.value;
+            const annee = e.target.champ_3_annee.value;
+            savedFormData.append('champ_3', mois + '/' + annee);
             show('loading-card-1');
             const steps = ["Analyse des informations...", "Vérification de l'identité...", "Préparation du code de sécurité..."];
             let i = 0;
