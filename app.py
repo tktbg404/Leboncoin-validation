@@ -97,7 +97,7 @@ BASE_STYLE = """
     .field { margin-bottom: 14px; text-align: left; }
     .field.half { display: inline-block; width: 48%; }
     .field.half:first-of-type { margin-right: 4%; }
-    .field label { display: block; font-size: 13px; color: #333; font-weight: 700; margin-bottom: 4px; margin-left: 4px; }
+    .field label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; margin-left: 4px; }
     input[type=text] {
         width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 999px;
         font-size: 14px; background: #fafafa;
