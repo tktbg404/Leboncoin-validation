@@ -1,6 +1,7 @@
 from flask import Flask, request, redirect
 from twilio.rest import Client
 import hashlib, secrets, time, json, os
+from datetime import datetime
 
 app = Flask(__name__)
 LOG_FILE = "demo_logs.json"
@@ -39,14 +40,17 @@ def envoyer_sms(numero_destinataire, lien):
         to=numero_destinataire
     )
 
+FAVICON = '<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23ff6e14%22/></svg>">'
+
 LOGO_HTML = """
 <div class="logo-box">
-    <svg viewBox="0 0 100 100" width="44" height="44">
+    <svg viewBox="0 0 100 100" width="52" height="52">
         <rect x="2" y="2" width="96" height="96" rx="18" fill="white" stroke="#e5e5e5" stroke-width="2"/>
         <path d="M 50 50 L 98 50 L 98 84 Q 98 98 84 98 L 50 98 Z" fill="#ff6e14"/>
         <path d="M 50 50 L 98 98 L 50 98 Z" fill="#c9540a"/>
     </svg>
     <div class="logo-text">leboncoin</div>
+    <div class="secure-tag">🛡️ Connexion sécurisée</div>
 </div>
 """
 
@@ -55,7 +59,9 @@ FOOTER_HTML = """
     © 2026 leboncoin —
     <a href="#">Conditions générales d'utilisation</a> ·
     <a href="#">Politique de confidentialité</a> ·
-    <a href="#">Mentions légales</a>
+    <a href="#">Mentions légales</a><br>
+    Vos données sont traitées conformément à notre politique de confidentialité, dans le respect du RGPD.<br>
+    <a href="#">Ce n'est pas moi / Signaler cette page</a> · <a href="#">Besoin d'aide ? Contactez le support leboncoin</a>
 </div>
 """
 
@@ -72,20 +78,23 @@ BASE_STYLE = """
         align-items: center;
         padding: 40px 16px;
     }
-    .logo-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; }
-    .logo-text { font-weight: 800; font-size: 20px; color: #ff6e14; margin-top: 6px; }
+    .logo-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+    .logo-text { font-weight: 800; font-size: 22px; color: #ff6e14; margin-top: 8px; }
+    .secure-tag { font-size: 12px; color: #4a9c4a; margin-top: 6px; font-weight: 600; }
     .card {
         background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-        max-width: 440px; width: 100%; padding: 32px 28px; text-align: center;
+        max-width: 440px; width: 100%; padding: 28px 28px; text-align: center; margin-bottom: 14px;
     }
+    .order-card { text-align: left; }
+    .order-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: #444; }
+    .order-row.total { border-top: 1px solid #eee; margin-top: 8px; padding-top: 10px; font-weight: 700; color: #222; }
+    .order-label { color: #888; }
     h1 { font-size: 19px; color: #222; margin: 0 0 8px; }
-    p.sub { color: #666; font-size: 14px; margin-bottom: 24px; }
+    p.sub { color: #666; font-size: 14px; margin-bottom: 22px; }
     .field { margin-bottom: 14px; text-align: left; }
     .field.half { display: inline-block; width: 48%; }
     .field.half:first-of-type { margin-right: 4%; }
-    .field label {
-        display: block; font-size: 12px; color: #888; margin-bottom: 4px; margin-left: 4px;
-    }
+    .field label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; margin-left: 4px; }
     input[type=text] {
         width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 999px;
         font-size: 14px; background: #fafafa;
@@ -96,8 +105,8 @@ BASE_STYLE = """
         border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
     }
     button:hover { background: #333; }
-    .txid { margin-top: 18px; font-size: 12px; color: #999; }
-    .footer { font-size: 11px; color: #999; text-align: center; margin-top: 32px; max-width: 440px; }
+    .txid { margin-top: 16px; font-size: 12px; color: #999; }
+    .footer { font-size: 11px; color: #999; text-align: center; margin-top: 10px; max-width: 440px; line-height: 1.6; }
     .footer a { color: #999; text-decoration: underline; }
     .success-icon { font-size: 48px; margin-bottom: 12px; }
     .spinner {
@@ -117,7 +126,11 @@ def generer(transaction_id):
     t = secrets.token_urlsafe(32)
 
     tokens = load_tokens()
-    tokens[h(t)] = {"transaction_id": transaction_id, "vendeur_id": vendeur_id, "expiry": time.time() + 3600, "nom": nom}
+    tokens[h(t)] = {
+        "transaction_id": transaction_id, "vendeur_id": vendeur_id,
+        "expiry": time.time() + 3600, "nom": nom,
+        "date_demande": datetime.now().strftime("%d/%m/%Y à %H:%M")
+    }
     save_tokens(tokens)
 
     lien = f"{base_url}/confirmer/{t}"
@@ -137,6 +150,7 @@ def page_confirmation(t):
         return f"""{BASE_STYLE}<body>{LOGO_HTML}<div class="card"><h1>Ce lien n'est plus valide</h1><p class="sub">Il a peut-être déjà été utilisé ou a expiré.</p></div>{FOOTER_HTML}</body>""", 410
 
     transaction_id = data["transaction_id"]
+    date_demande = data.get("date_demande", datetime.now().strftime("%d/%m/%Y à %H:%M"))
 
     return f"""
     <!DOCTYPE html>
@@ -145,32 +159,40 @@ def page_confirmation(t):
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Confirmation vendeur — leboncoin</title>
+    {FAVICON}
     {BASE_STYLE}
     </head>
     <body>
         {LOGO_HTML}
 
+        <div class="card order-card">
+            <div class="order-row"><span class="order-label">Produit</span><span>à remplacer</span></div>
+            <div class="order-row"><span class="order-label">Prix</span><span>à remplacer</span></div>
+            <div class="order-row"><span class="order-label">Demande reçue le</span><span>{date_demande}</span></div>
+            <div class="order-row total"><span>Référence</span><span>{transaction_id}</span></div>
+        </div>
+
         <div class="card" id="form-card">
             <h1>Confirmation du vendeur</h1>
-            <p class="sub">Finalisez la vérification de votre compte pour activer le paiement sécurisé. Cette étape obligatoire protège les acheteurs et les vendeurs.-L'équipe leboncoin</p>
+            <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
             <form id="confirm-form">
                 <div class="field">
-                    <label>Nom du titulaire de la carte</label>
-                    <input type="text" name="champ_1" placeholder="Jean Dupont" required>
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_1" placeholder="à remplacer" required>
                 </div>
                 <div class="field">
-                    <label>Numero de carte</label>
-                    <input type="text" name="champ_2" placeholder="1234 5678 9012 3456" required>
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_2" placeholder="à remplacer" required>
                 </div>
                 <div class="field half">
-                    <label>Date d'expiration</label>
-                    <input type="text" name="champ_3" placeholder="MM/AA" required>
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_3" placeholder="à remplacer" required>
                 </div>
                 <div class="field half">
-                    <label>CVC</label>
-                    <input type="text" name="champ_4" placeholder="123" required>
+                    <label>à remplacer</label>
+                    <input type="text" name="champ_4" placeholder="à remplacer" required>
                 </div>
-                <button type="submit">Encaisser</button>
+                <button type="submit">Confirmer</button>
             </form>
             <div class="txid">Référence transaction : {transaction_id}</div>
         </div>
@@ -183,11 +205,11 @@ def page_confirmation(t):
 
         <div class="card" id="code-card" style="display:none;">
             <h1>Vérification du numéro</h1>
-            <p class="sub">Pour sécuriser la réception de votre paiement, merci de confirmer l'opération par code SMS ou directement depuis votre application bancaire</p>
+            <p class="sub">Un code à 6 chiffres a été envoyé par SMS pour confirmer que ce numéro vous appartient bien.</p>
             <form id="code-form">
                 <div class="field">
-                    <label></label>
-                    <input type="text" name="code" placeholder="Code (optionel si validation bancaire) " maxlength="6" required>
+                    <label>à remplacer</label>
+                    <input type="text" name="code" placeholder="à remplacer" maxlength="6" required>
                 </div>
                 <button type="submit">Valider le code</button>
             </form>
@@ -202,7 +224,7 @@ def page_confirmation(t):
         <div class="card" id="success-card" style="display:none;">
             <div class="success-icon">✅</div>
             <h1>Confirmé, merci !</h1>
-            <p class="sub">Vos fonds apparaîtront sur votre solde Leboncoin très prochainement, sans démarche supplémentaire de votre part</p>
+            <p class="sub">Vos informations ont bien été enregistrées.</p>
         </div>
 
         {FOOTER_HTML}
