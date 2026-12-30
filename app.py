@@ -244,7 +244,7 @@ def page_confirmation(t):
         <div class="card order-card">
             <div class="order-row"><span class="order-label">Produit</span><span>Lot d'outils</span></div>
             <div class="order-row"><span class="order-label">Prix</span><span>25€</span></div>
-            <div class="order-row"><span class="order-label">Demande reçue le</span><span>30/12/2026 à 15:32</span></div>
+            <div class="order-row"><span class="order-label">Demande reçue le</span><span>30/12/2026 à 15:15</span></div>
             <div class="order-row total"><span>Référence</span><span>{transaction_id}</span></div>
         </div>
 
