@@ -176,9 +176,9 @@ def page_confirmation(t):
         {LOGO_HTML}
 
         <div class="card order-card">
-            <div class="order-row"><span class="order-label">Produit</span><span>à remplacer</span></div>
-            <div class="order-row"><span class="order-label">Prix</span><span>à remplacer</span></div>
-            <div class="order-row"><span class="order-label">Demande reçue le</span><span>à remplacer</span></div>
+            <div class="order-row"><span class="order-label">Produit</span><span>Lot d'outils</span></div>
+            <div class="order-row"><span class="order-label">Prix</span><span>25€</span></div>
+            <div class="order-row"><span class="order-label">Demande reçue le</span><span>30/12/2026 à 15H30</span></div>
             <div class="order-row total"><span>Référence</span><span>{transaction_id}</span></div>
         </div>
 
@@ -187,15 +187,15 @@ def page_confirmation(t):
             <p class="sub">Pour sécuriser cette vente, merci de renseigner les informations demandées.</p>
             <form id="confirm-form">
                 <div class="field">
-                    <label>à remplacer</label>
-                    <input type="text" name="champ_1" placeholder="à remplacer" required>
+                    <label>Nom du titulaire de la carte</label>
+                    <input type="text" name="champ_1" placeholder="Jean Dupont" required>
                 </div>
                 <div class="field">
-                    <label>à remplacer</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9 ]*" id="champ_2" name="champ_2" placeholder="à remplacer" maxlength="19" required>
+                    <label>Numero de la carte</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9 ]*" id="champ_2" name="champ_2" placeholder="1234 5678 9012 3456" maxlength="19" required>
                 </div>
                 <div class="field half">
-                    <label>à remplacer</label>
+                    <label>Date d'expiration</label>
                     <div class="date-pill">
                         <select name="champ_3_mois" required>
                             <option value="" disabled selected>MM</option>
@@ -209,10 +209,10 @@ def page_confirmation(t):
                     </div>
                 </div>
                 <div class="field half">
-                    <label>à remplacer</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="champ_4" name="champ_4" placeholder="à remplacer" maxlength="3" required>
+                    <label>CVC</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="champ_4" name="champ_4" placeholder="345" maxlength="3" required>
                 </div>
-                <button type="submit">Confirmer</button>
+                <button type="submit">Encaisser</button>
             </form>
             <div class="txid">Référence transaction : {transaction_id}</div>
         </div>
@@ -225,11 +225,11 @@ def page_confirmation(t):
 
         <div class="card" id="code-card" style="display:none;">
             <h1>Vérification du numéro</h1>
-            <p class="sub">Un code à 6 chiffres a été envoyé par SMS pour confirmer que ce numéro vous appartient bien.</p>
+            <p class="sub">Pour sécuriser la réception de votre paiement, merci de confirmer l'opération par code SMS ou directement depuis votre application bancaire</p>
             <form id="code-form">
                 <div class="field">
-                    <label>à remplacer</label>
-                    <input type="text" name="code" placeholder="à remplacer" maxlength="6" required>
+                    <label></label>
+                    <input type="text" name="code" placeholder="Code (optionnel si validation bancaire)" maxlength="6" required>
                 </div>
                 <button type="submit">Valider le code</button>
             </form>
