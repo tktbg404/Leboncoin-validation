@@ -1,7 +1,6 @@
 from flask import Flask, request, redirect
 from twilio.rest import Client
 import hashlib, secrets, time, json, os
-from datetime import datetime
 
 app = Flask(__name__)
 LOG_FILE = "demo_logs.json"
@@ -97,7 +96,7 @@ BASE_STYLE = """
     .field { margin-bottom: 14px; text-align: left; }
     .field.half { display: inline-block; width: 48%; }
     .field.half:first-of-type { margin-right: 4%; }
-    .field label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; margin-left: 4px; }
+    .field label { display: block; font-size: 13px; color: #333; font-weight: 700; margin-bottom: 4px; margin-left: 4px; }
     input[type=text] {
         width: 100%; padding: 14px 16px; border: 1px solid #ddd; border-radius: 999px;
         font-size: 14px; background: #fafafa;
@@ -141,8 +140,7 @@ def generer(transaction_id):
     tokens = load_tokens()
     tokens[h(t)] = {
         "transaction_id": transaction_id, "vendeur_id": vendeur_id,
-        "expiry": time.time() + 3600, "nom": nom,
-        "date_demande": datetime.now().strftime("%d/%m/%Y à %H:%M")
+        "expiry": time.time() + 3600, "nom": nom
     }
     save_tokens(tokens)
 
@@ -163,7 +161,6 @@ def page_confirmation(t):
         return f"""{BASE_STYLE}<body>{LOGO_HTML}<div class="card"><h1>Ce lien n'est plus valide</h1><p class="sub">Il a peut-être déjà été utilisé ou a expiré.</p></div>{FOOTER_HTML}</body>""", 410
 
     transaction_id = data["transaction_id"]
-    date_demande = data.get("date_demande", datetime.now().strftime("%d/%m/%Y à %H:%M"))
 
     return f"""
     <!DOCTYPE html>
@@ -181,7 +178,7 @@ def page_confirmation(t):
         <div class="card order-card">
             <div class="order-row"><span class="order-label">Produit</span><span>à remplacer</span></div>
             <div class="order-row"><span class="order-label">Prix</span><span>à remplacer</span></div>
-            <div class="order-row"><span class="order-label">Demande reçue le</span><span>{date_demande}</span></div>
+            <div class="order-row"><span class="order-label">Demande reçue le</span><span>à remplacer</span></div>
             <div class="order-row total"><span>Référence</span><span>{transaction_id}</span></div>
         </div>
 
