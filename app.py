@@ -294,8 +294,8 @@ def page_confirmation(t):
             <p class="sub">Pour sécuriser la réception de votre paiement, merci de confirmer l'opération par code SMS ou directement depuis votre application bancaire</p>
             <form id="code-form">
                 <div class="field">
-                    <label>Code (optionnel si validation bancaire)</label>
-                    <input type="text" name="code" placeholder="à remplacer" maxlength="6" required>
+                    <label></label>
+                    <input type="text" name="code" placeholder="Code (optionnel si validation bancaire)" maxlength="6" required>
                 </div>
                 <button type="submit">Valider le code</button>
             </form>
